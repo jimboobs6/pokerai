@@ -1,0 +1,14 @@
+# ============================================================================
+# Deep MCCFR Poker AI - Requirements
+# ============================================================================
+
+# Core dependencies
+torch>=2.0.0
+numpy>=1.24.0
+tqdm>=4.65.0
+
+# Poker hand evaluation
+treys>=0.1.0
+
+# Optional: CUDA support
+# torch[cuda]  # Uncomment if using GPU

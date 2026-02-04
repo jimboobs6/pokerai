@@ -1,0 +1,35 @@
+# Docker Compose for local development/testing
+version: "3.8"
+
+services:
+  poker-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=0
+      - CUDA_VISIBLE_DEVICES=0
+      - WANDB_API_KEY=${WANDB_API_KEY}
+      - WANDB_PROJECT=deep-mccfr-poker
+    volumes:
+      - ./checkpoints:/app/checkpoints
+      - ./logs:/app/logs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+    command: >
+      python train_production.py --total-iterations 100000 --checkpoint-freq 500 --auto-resume --use-amp --device cuda
+    restart: unless-stopped
+
+  tensorboard:
+    image: tensorflow/tensorflow:latest
+    ports:
+      - "6006:6006"
+    volumes:
+      - ./logs:/logs
+    command: tensorboard --logdir=/logs --host=0.0.0.0
